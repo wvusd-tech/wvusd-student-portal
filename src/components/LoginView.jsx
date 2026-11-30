@@ -23,36 +23,56 @@ export default function LoginView({ onLoginSuccess, error, isLoading }) {
 
   useEffect(() => {
     /* global google */
-    if (typeof window !== 'undefined' && window.google?.accounts?.id && GOOGLE_CLIENT_ID) {
-      try {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: (response) => {
-            if (response && response.credential) {
-              const payload = decodeJwt(response.credential);
-              const email = payload?.email || '';
-              onLoginSuccess(response.credential, email);
-            }
-          },
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          itp_support: true
-        });
+    let intervalId = null;
 
-        if (googleBtnRef.current) {
-          window.google.accounts.id.renderButton(googleBtnRef.current, {
-            theme: 'outline',
-            size: 'large',
-            width: 320,
-            text: 'signin_with',
-            shape: 'rectangular',
-            logo_alignment: 'left'
+    const initGsi = () => {
+      if (typeof window !== 'undefined' && window.google?.accounts?.id && GOOGLE_CLIENT_ID) {
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (response) => {
+              if (response && response.credential) {
+                const payload = decodeJwt(response.credential);
+                const email = payload?.email || '';
+                onLoginSuccess(response.credential, email);
+              }
+            },
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            itp_support: true
           });
+
+          if (googleBtnRef.current) {
+            window.google.accounts.id.renderButton(googleBtnRef.current, {
+              theme: 'outline',
+              size: 'large',
+              width: 320,
+              text: 'signin_with',
+              shape: 'rectangular',
+              logo_alignment: 'left'
+            });
+          }
+          return true;
+        } catch (err) {
+          console.warn('GSI init notice:', err);
+          return true;
         }
-      } catch (err) {
-        console.warn('GSI init notice:', err);
       }
+      return false;
+    };
+
+    if (!initGsi()) {
+      intervalId = setInterval(() => {
+        if (initGsi() && intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      }, 150);
     }
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [onLoginSuccess]);
 
   return (

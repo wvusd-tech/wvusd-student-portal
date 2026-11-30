@@ -14,7 +14,7 @@ export const ELPAC_API_URL =
 
 export const SBAC_API_URL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SBAC_URL) ||
-  "https://script.google.com/macros/s/AKfycbw4V4dx2kKJKJLykWaO6dbGDNqxy8HcVRDar43ytSg5SYnvLrssutvx9wHWribAfmQ/exec";
+  "https://script.google.com/macros/s/AKfycbzsrsJAnZ8U5Pt0AJTjCU7xrAduFTIa5Uj9t1eljHSa6DvYksJ1dbcybyygiP2ODvIv/exec";
 
 export const DATA_API_URL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_DATA_URL) ||
